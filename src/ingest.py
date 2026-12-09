@@ -44,7 +44,9 @@ def main():
         client.delete_collection(COLLECTION_NAME)  # mulai bersih tiap ingest
     except Exception:
         pass
-    collection = client.create_collection(COLLECTION_NAME)
+    collection = client.create_collection(
+        COLLECTION_NAME, metadata={"hnsw:space": "cosine"}
+    )
 
     for pdf in DATA_DIR.glob("*.pdf"):
         print(f"Memproses {pdf.name}")
@@ -57,7 +59,7 @@ def main():
                 metas.append({"source": pdf.name, "page": page_number})
 
         print(f"  {len(docs)} chunk dibuat, membuat embedding...")
-        embeddings = model.encode(docs, show_progress_bar=True).tolist()
+        embeddings = model.encode(docs, normalize_embeddings=True, show_progress_bar=True).tolist()
 
         for i in range(0, len(docs), BATCH_SIZE):
             collection.add(
